@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+	<name>Levedica</name>
+	<version>0.3.2</version>
+	<release_date>20261215000000</release_date>
+	<coder>Laky2k8</coder>
+	<short_description>Levedia (spelled Lev-ay-dicka) is a WIP strategy game for the Wii</short_description>
+	<long_description>Levedia (spelled Lev-ay-dicka) is a WIP strategy game for the Nintendo Wii. You can select a country, and conquer the world! ...or atleast the part of it that's on the map :)
+
+## Prerequisites to running
+You must have a formatted SD card in your Wii (or your emulator) with a map.png and map.csv (these are the map files themselves), as well as a states.csv and countries.csv (this is the scenario) in the `/levedica` folder. I'll add an example map and scenario, but you can make it yourself:
+
+- Map files: Convert using https://github.com/Laky2k8/geojson2bitmap from an EPSG:3035 format GeoJSON map
+- Scenario files: No editor yet, coming soon (hopefully)
+
+## Controls
+- UP and DOWN: Move in the country selection menu
+- A: `Select` in the country selection menu, state info ingame
+- B: Paints the selected province to your color, the `Conquer` button basically
+</long_description>
+</app>

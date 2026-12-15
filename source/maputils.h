@@ -70,19 +70,23 @@ GRRLIB_texImg* prerenderMap(GRRLIB_texImg *source_map, u32 provinceColor, u32 se
 
 	// Precompute state_id -> owner RGBA color
 	std::unordered_map<uint16_t, u32> state_colors;
-    state_colors.reserve(states.size());
-    for (const State& st : states)
-    {
-        const Country* owner = getCountryByID(countries, st.owner_country);
-        if (owner != nullptr)
-        {
-            state_colors[static_cast<uint16_t>(st.getID())] = owner->getColor();
-        }
-    }
+	state_colors.reserve(states.size());
+	for (const State& st : states)
+	{
+		const Country* owner = getCountryByID(countries, st.owner_country);
+		if (owner != nullptr)
+		{
+			auto [it, inserted] = state_colors.try_emplace(static_cast<uint16_t>(st.getID()), owner->getColor());
+			if (!inserted)
+			{
+				printf("WARNING: Duplicate state_id %d in map.csv!\n", st.getID());
+			}
+		}
+	}
 
 	// neighbor offsets
-	const int offset_x[4] = { 1, -1,  0,  0 };
-    const int offset_y[4] = { 0,  0,  1, -1 };
+	/*const int offset_x[4] = { 1, -1,  0,  0 };
+    const int offset_y[4] = { 0,  0,  1, -1 };*/
 
 	for(u32 y = 0; y < height; y++)
 	{
