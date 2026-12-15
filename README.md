@@ -29,7 +29,20 @@ Step 3: The game is waiting for you under `Levedica.elf`!
 
 ## How to run on an actual Wii
 
-I don't really know because I don't have a Wii yet... will add instructions here once I get one ;)
+You will need a modded Wii with the Homebrew Channel installed, as well as a FAT32 SD card for the game and game files; You should already have this if you have a modded Wii. (USB support coming soon maybe?)
+
+1. Download `Levedica_<latest release>.zip` from Releases.
+2. Take the SD card out of your Wii and plug it into your PC.
+3. Unzip Levedica to the root directory of the SD card in this way:
+   - There should be a `/levedica` folder in the root directory containing the map and scenario.
+   - `/apps` in the root directory should contain a `/levedica` folder containing the `boot.dol` executable, the icon and the `meta.xml`.
+4. Plug the SD card back into the Wii.
+5. Open the Homebrew Channel.
+6. Select Levedica and press `Load`.
+7. Have fun!
+
+The game is confirmed working on a real-life, physical Wii RVL-001 model. I do not have access to any other Wii models, so I cannot confirm if it works or works as intended on Wii Minis or the Wii U virtual Wii system.
+Tests and bug reports are welcomed! :)
 
 
 ## Screenshots
