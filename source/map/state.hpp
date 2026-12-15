@@ -45,7 +45,19 @@ class State
 		}
 };
 
-State* getStateByID(std::vector<State>& states, int state_id)
+inline const State* getStateByID(const std::vector<State>& states, int state_id)
+{
+	for (const State& state : states)
+	{
+		if (state.getID() == state_id)
+		{
+			return &state;
+		}
+	}
+	return nullptr; // not found
+}
+
+inline State* getStateByID(std::vector<State>& states, int state_id)
 {
 	for (State& state : states)
 	{

@@ -9,6 +9,7 @@
 #include "utils.h"
 #include "map/state.hpp"
 #include "map/country.hpp"
+#include <unordered_map>
 
 uint16_t rgb_to_16bit(uint8_t r, uint8_t g, uint8_t b) 
 {
@@ -42,23 +43,42 @@ vec2 screen_pos_to_map(vec2 screenPos, vec2 mapPos, vec2 mapScale, u32 map_width
 	return mapCoords;
 }
 
-GRRLIB_texImg* prerenderMap(GRRLIB_texImg *source_map, u32 provinceColor, u32 selectedColor, u32 borderColor, u32 coastlineColor, int borderThickness, std::vector<State> states, std::vector<Country> countries, int selectedStateID = -1)
+GRRLIB_texImg* prerenderMap(GRRLIB_texImg *source_map, u32 provinceColor, u32 selectedColor, u32 borderColor, u32 coastlineColor, int borderThickness, const std::vector<State>& states, const std::vector<Country>& countries, int selectedStateID = -1)
 {
-	if(!source_map)
+	if(!source_map || !source_map->data)
 	{
 		printf("Source map is empty!");
-		return NULL;
+		return nullptr;
 	}
 
 	u32 width = source_map->w;
 	u32 height = source_map->h;
 
+	if (width == 0 || height == 0 || (width % 4) != 0 || (height % 4) != 0 || width > 1024 || height > 1024)
+    {
+        printf("Invalid map dimensions (%ux%u): must be <= 1024 and divisible by 4!\n", width, height);
+        return nullptr;
+    }
+
 	GRRLIB_texImg *output_map = GRRLIB_CreateEmptyTexture(width,height);
-	if(!output_map)
+	if(!output_map || !output_map->data)
 	{
-		printf("Failed to create new image!");
-		return NULL;
+		printf("Failed to create new image of size (%ux%u)!\n", width, height);
+		if (output_map) GRRLIB_FreeTexture(output_map);
+        return nullptr;
 	}
+
+	// Precompute state_id -> owner RGBA color
+	std::unordered_map<uint16_t, u32> state_colors;
+    state_colors.reserve(states.size());
+    for (const State& st : states)
+    {
+        const Country* owner = getCountryByID(countries, st.owner_country);
+        if (owner != nullptr)
+        {
+            state_colors[static_cast<uint16_t>(st.getID())] = owner->getColor();
+        }
+    }
 
 	// neighbor offsets
 	const int offset_x[4] = { 1, -1,  0,  0 };
@@ -136,33 +156,15 @@ GRRLIB_texImg* prerenderMap(GRRLIB_texImg *source_map, u32 provinceColor, u32 se
 			{
 				// Check if the current state is the selected one
 				uint16_t state_id = rgb_to_16bit(r, g, b);
-				if (state_id == selectedStateID)
-				{
-					GRRLIB_SetPixelTotexImg(x, y, output_map, selectedColor);
-				}
-				else
-				{
-					GRRLIB_SetPixelTotexImg(x, y, output_map, borderColor);
-				}
+                GRRLIB_SetPixelTotexImg(x, y, output_map, (state_id == selectedStateID) ? selectedColor : borderColor);
 			}
 			else
 			{
 				// If the current pixel's corresponding state ID is in the selectedTiles vector, use the selectedColor; otherwise, use the provinceColor
-                u8 r = (current_pixel >> 24) & 0xFF;
-                u8 g = (current_pixel >> 16) & 0xFF;
-                u8 b = (current_pixel >> 8)  & 0xFF;
-
-                uint16_t state_id = rgb_to_16bit(r, g, b);
-				State* state = getStateByID(states, state_id);
-
-				if (state != nullptr && getCountryByID(countries, state->owner_country) != nullptr)
-				{
-					GRRLIB_SetPixelTotexImg(x, y, output_map, getCountryByID(countries, state->owner_country)->getColor());
-				}
-				else
-				{
-					GRRLIB_SetPixelTotexImg(x, y, output_map, provinceColor);
-				}
+				uint16_t state_id = rgb_to_16bit(r, g, b);
+                auto it = state_colors.find(state_id);
+                u32 fill = (it != state_colors.end()) ? it->second : provinceColor;
+                GRRLIB_SetPixelTotexImg(x, y, output_map, fill);
 			}
 		}
 	}

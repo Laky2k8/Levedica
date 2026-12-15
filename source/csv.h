@@ -40,7 +40,7 @@ inline std::unordered_map<int, std::string> parse_state_owner_csv(const std::str
             std::string id_str = trim(parts.at(0));
             std::string country_id = trim(parts.at(1));
 
-            if (!id_str.empty() && std::all_of(id_str.begin(), id_str.end(), ::isdigit))
+            if (!id_str.empty() && std::all_of(id_str.begin(), id_str.end(), [](unsigned char c) { return std::isdigit(c); }))
             {
                 int state_id = std::stoi(id_str);
                 state_owners[state_id] = country_id;
@@ -76,7 +76,7 @@ inline std::vector<State> parse_state_csv(const std::string& csv, const std::str
             std::string state_name = trim(parts.at(1));
             std::string original_owner = trim(parts.at(2));
 
-            if (!id_str.empty() && std::all_of(id_str.begin(), id_str.end(), ::isdigit))
+            if (!id_str.empty() && std::all_of(id_str.begin(), id_str.end(), [](unsigned char c) { return std::isdigit(c); }))
             {
                 int state_id = std::stoi(id_str);
                 std::string current_owner = "";
